@@ -1,0 +1,5 @@
+order_id,customer_id,date,product,quantity,unit_price,unit_cost
+S1,C1,2026-07-01,Sample Keyboard,2,3000,2000
+S2,C2,2026-08-12,Sample Mouse,1,1500,900
+S3,C1,2026-09-05,Sample Mouse,3,1500,900
+S4,C3,2026-09-30,Sample Keyboard,1,3000,2000

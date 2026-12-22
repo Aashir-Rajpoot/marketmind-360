@@ -1,0 +1,10 @@
+import {test,expect} from 'vitest';
+import {validate,kpis,monthly,forecast,rfm,recommend,ratio,Line} from '../src/engine';
+const L=(orderId:string,customerId:string,date:string,price:number,cost:number|null=null):Line=>({orderId,customerId,date,product:'A',qty:1,price,cost});
+const d=[L('1','x','2026-01-01',100),L('2','x','2026-02-10',100),L('3','y','2026-02-28',50)];
+test('kpis',()=>{const k=kpis(d);expect([k.revenue,k.orders,k.repeatRate,k.grossProfit]).toEqual([250,3,0.5,null]);expect(kpis([L('1','x','2026-01-01',10,4)]).grossProfit).toBe(6);expect(ratio(1,0)).toBeNull();});
+test('monthly skips partial months',()=>{expect(monthly(d).map(m=>m.revenue)).toEqual([100,150]);expect(monthly([L('1','x','2026-01-15',5)])).toEqual([]);});
+test('forecast',()=>{expect(forecast([1,2,3],2)).toEqual([4,5]);expect(forecast([1,2])).toBeNull();});
+test('rfm',()=>{const [x,y]=rfm(d);expect(x.f).toBe(5);expect(y.r).toBe(5);});
+test('revenue drop rule',()=>{expect(recommend([L('1','x','2026-01-01',100),L('2','x','2026-02-28',10)])[0].issue).toBe('Revenue fell');});
+test('validation',()=>{const r={order_id:'1',customer_id:'c',date:'2026-02-30',product:'p',quantity:'1',unit_price:'2'};expect(validate([r]).errors.length).toBe(1);expect(validate([{...r,date:'2026-02-03'}]).lines.length).toBe(1);});
